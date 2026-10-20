@@ -1,8 +1,9 @@
 /* ================================================================
    CONSTANTS & CREDENTIALS
    ================================================================ */
-const CONTENT_VERSION = 2;
-const DRIVE_IDS = { showreel:"14SnLHaeOO3eQqNEVK3KOj6QMDMW23d3H", portfolio:"1BLY5dTNo9Eqz1kgcpFwxO7pl5sJmGaNw", v1:"1jTzsCmNa-16zUy7PYeoH_w2p00X7HScy", v2:"1pUeAcYZmaisC8diy86jRhfzIXli06z2E", v3:"1UeSD0hED-E6L3eYRG8b6IUwGJYJFWxtY", v4:"1gWcRUBGk51DIxHpvvDKuTN03-lPDlUW1", v5:"15QN020WLvpRstIgsZ41NbaMeMa_bhiHG" };
+const CONTENT_VERSION = 3;
+const OLD_SHOWREEL_IDS = ["14SnLHaeOO3eQqNEVK3KOj6QMDMW23d3H"];
+const DRIVE_IDS = { showreel:"1Atu9eF9ZpZ4zGoVXyhFX2tlG1af_O0zL", portfolio:"1BLY5dTNo9Eqz1kgcpFwxO7pl5sJmGaNw", v1:"1jTzsCmNa-16zUy7PYeoH_w2p00X7HScy", v2:"1pUeAcYZmaisC8diy86jRhfzIXli06z2E", v3:"1UeSD0hED-E6L3eYRG8b6IUwGJYJFWxtY", v4:"1gWcRUBGk51DIxHpvvDKuTN03-lPDlUW1", v5:"15QN020WLvpRstIgsZ41NbaMeMa_bhiHG" };
 function dp(id){return`https://drive.google.com/file/d/${id}/preview`}
 function dv(id){return`https://drive.google.com/file/d/${id}/view`}
 
@@ -81,8 +82,12 @@ async function loadContent(){
 /* Saved content from before v2 has the old section order and old CV; bring it
    up to date while keeping any other edits made through the admin panel. */
 function migrateContent(c,savedVersion){
-  if((savedVersion||1)>=CONTENT_VERSION) return c;
+  const v=savedVersion||1;
+  if(v>=CONTENT_VERSION) return c;
   const d=defaultContent;
+  /* v3: new showreel cut, replacing the old one unless it was changed via the admin panel. */
+  (c.sections||[]).forEach(x=>{if(x.type==="showreel"&&OLD_SHOWREEL_IDS.includes(x.embedId))x.embedId=DRIVE_IDS.showreel;});
+  if(v>=2){ c.contentVersion=CONTENT_VERSION; return c; }
   ["cv","cvPdfUrl","linkedinUrl","contactEmail","contactEmailAlt"].forEach(k=>c[k]=structuredClone(d[k]));
   delete c.contactPhone;
   const secs=(c.sections||[]).filter(x=>x.type!=="showreel"&&x.type!=="about"&&x.type!=="cv");
